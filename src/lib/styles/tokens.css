@@ -1,0 +1,122 @@
+/* CSS-var skeleton.
+ *
+ * Color tokens (--bg, --fg, --accent, etc) are injected at runtime by the
+ * themes registry (`lib/themes/index.ts::applyThemeVars`). Each ToorinTheme
+ * exports a cssVars map; adding a new theme is a single TS file, no edits to
+ * this stylesheet required.
+ *
+ * Tokens defined here are theme-independent: typography, spacing, radii,
+ * easing curves, fixed sizes. They never change between dark/light/etc.
+ */
+:root {
+  --font-mono: 'JetBrainsMono NFM', 'JetBrainsMono NF', 'JetBrainsMono Nerd Font Mono',
+    'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-display: 30px;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --titlebar-h: 36px;
+  --sidebar-w: 44px;
+
+  /* Font-weight tokens. Light backgrounds need heavier glyphs to hit the
+   * same perceptual weight as dark themes — even with subpixel AA enabled,
+   * thin sans/mono at 400 looks anaemic on white. Override in
+   * `html.theme-light` below; every component reads these instead of
+   * hardcoding 400/500/700. */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+}
+
+html.theme-light {
+  --fw-regular: 600;
+  --fw-medium: 700;
+  --fw-bold: 800;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-regular);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* On light backgrounds, `antialiased` removes subpixel rendering and makes
+ * thin sans-serifs look anemic. `auto` lets the OS pick subpixel hinting,
+ * which thickens glyphs visibly without changing layout. */
+html.theme-light body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+  transition: background 0.18s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* xterm-specific tweaks. */
+.xterm,
+.xterm .xterm-screen,
+.xterm-helper-textarea {
+  /* Disable ligatures — Cascadia Code / JetBrainsMono will otherwise collapse
+     `==` / `!=` and break monospace cell alignment in xterm's char grid. */
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

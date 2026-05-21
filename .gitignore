@@ -1,0 +1,15 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+.vite/
+.DS_Store
+
+src-tauri/target/
+src-tauri/gen/
+
+.env
+.env.*
+!.env.example
+
+*.log

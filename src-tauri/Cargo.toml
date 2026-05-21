@@ -1,0 +1,59 @@
+[package]
+name = "toorin"
+version = "0.1.0"
+description = "GPU-accelerated terminal for Windows"
+authors = ["puzix"]
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "toorin_lib"
+# Windows-only desktop app — only rlib is actually consumed by the bin.
+# Dropping staticlib/cdylib shaves a few seconds off every cold rebuild.
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-window-state = "2"
+portable-pty = "0.8"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+uuid = { version = "1", features = ["v4", "serde"] }
+dashmap = "6"
+which = "7"
+arc-swap = "1"
+rayon = "1"
+
+[target.'cfg(windows)'.dependencies]
+# Pinned for our direct Win32 calls (Job Objects, COM init). Transitive
+# deps (jni, wry/tao) still pull older versions; cargo dedupes by
+# major.minor at link time so the runtime cost is one copy.
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+] }
+
+[profile.release]
+# `panic = "unwind"` is required for `catch_unwind` to actually catch
+# panics. With `panic = "abort"` the stdlib never installs the unwinding
+# tables and any panic short-circuits to the abort hook before catch_unwind
+# returns — making the reader-thread protection ineffective.
+panic = "unwind"
+codegen-units = 1
+lto = true
+incremental = false
+opt-level = 3
+strip = true
+
+# Speed up dev rebuilds by lightly optimising third-party crates we
+# rarely touch (xterm/tauri-runtime in particular). Our own crate stays
+# at opt-level=0 for fast incremental codegen.
+[profile.dev.package."*"]
+opt-level = 1
